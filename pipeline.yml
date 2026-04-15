@@ -1,0 +1,35 @@
+﻿pipeline {
+    agent any
+    
+    environment {
+        DOCKERHUB_USER = 'gnaelle8'
+        IMAGE_NAME = 'wandja-grace-flask-app'
+    }
+    
+    stages {
+        stage('Clonage') {
+            steps {
+                git branch: 'main', url: 'https://github.com/gnaelle8/tp_devops.git'
+            }
+        }
+        
+        stage('Image') {
+            steps {
+                sh 'docker build -t \/\ .'
+            }
+        }
+        
+        stage('Publication') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh 'echo \ | docker login -u \ --password-stdin'
+                    sh 'docker push \/\'
+                }
+            }
+        }
+    }
+}
